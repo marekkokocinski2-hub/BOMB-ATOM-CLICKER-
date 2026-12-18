@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title> BOMB ATOM CLICKER</title>
+<style>
+*{box-sizing:border-box}
+body{background-color:#438d3c;background-image:radial-gradient(#367c32 1px,transparent 1px),radial-gradient(#5aa34d 1px,transparent 1px);background-size:23px 23px,37px 37px;background-position:0 0,11px 13px;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:15px;margin:0;overflow-x:hidden}
+#intro-screen{position:fixed;inset:0;background:radial-gradient(circle,#2a0808,#09090f);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.intro-icon{font-size:90px;animation:pulseAtom 2s infinite}
+@keyframes pulseAtom{50%{transform:scale(1.15) rotate(180deg)}}
+.intro-title{font-size:clamp(32px,8vw,50px);font-weight:900;letter-spacing:5px;color:#f9e2af;text-shadow:0 0 25px red;margin:15px 0 5px}
+.intro-sub{color:#cba6f7;font-size:14px;letter-spacing:2px;margin:0 15px 35px}
+#btn-start-game{padding:18px 35px;font-size:18px;font-weight:bold;color:#11111b;background:linear-gradient(45deg,#f9e2af,#f38ba8);border:0;border-radius:50px;cursor:pointer;box-shadow:0 0 25px #f38ba899}
+.box{width:min(620px,calc(100% - 370px));max-width:620px;margin:10px auto 10px 4vw;background:#1e1e2eee;padding:20px;border-radius:5px;position:relative;z-index:10;border:3px solid #171717;box-shadow:5px 5px 0 #0008}
+#side-panel{position:fixed;right:12px;top:12px;bottom:12px;width:320px;z-index:30;background:#242424;border:4px solid #111;box-shadow:4px 4px 0 #0008;padding:8px;overflow:auto;text-align:left;transition:transform .28s ease}
+#side-panel.hidden{transform:translateX(calc(100% + 24px))}
+#toggle-side{position:fixed;right:344px;top:50%;transform:translateY(-50%);z-index:40;width:38px;height:58px;padding:0;margin:0;border:3px solid #111;border-right:0;border-radius:8px 0 0 8px;background:#9b6b32;color:#fff;font-size:23px;box-shadow:-3px 3px 0 #0006;transition:right .28s ease}
+#toggle-side.is-hidden{right:12px;border-right:3px solid #111;border-radius:8px 0 0 8px}
+#side-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+#side-tabs button{margin:0;padding:9px 3px;border:2px solid #111;border-radius:2px;background:#555;color:#fff;font-size:12px;min-height:48px}
+#side-tabs button.active{background:#9b6b32;border-color:#f5d28a}
+#side-panel .panel{display:none;margin:0}
+#side-panel .panel.active{display:block}
+#side-panel h3{margin:8px 0;color:#f9e2af}
+#side-panel .item{border:2px solid #111;border-radius:2px;background:#3c3c3c;margin:6px 0;padding:10px}
+#side-panel .item:hover{background:#555}
+#side-panel .tree-shell{max-height:68vh}
+#craters{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.crater{position:absolute;width:var(--size);height:calc(var(--size)*.58);border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#090909 0 38%,#171713 46%,#30291e 56%,#57452f 66%,#806b45 73%,transparent 78%);filter:drop-shadow(3px 5px 3px #142512);transform:rotate(var(--rot));opacity:1}
+.crater.nuclear{background:radial-gradient(ellipse at 50% 42%,#050505 0 39%,#15120f 47%,#302116 57%,#68472c 67%,#b28b4d 74%,transparent 80%);filter:drop-shadow(5px 7px 5px #142512)}
+#nuclear-panel{padding:10px;background:#303030;border:2px solid #111;margin-top:8px}
+.side-action{width:100%;padding:12px;background:#8b5a2b;color:white;border:2px solid #111;border-radius:2px;margin:6px 0}
+@media(max-width:850px){
+ .box{width:calc(100% - 20px);margin:10px auto 350px}
+ #side-panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:320px;transform:translateY(0)}
+ #side-panel.hidden{transform:translateY(calc(100% + 24px))}
+ #toggle-side{right:14px;top:auto;bottom:340px;transform:none;border:3px solid #111;border-radius:8px 8px 0 0;width:58px;height:38px}
+ #toggle-side.is-hidden{right:14px;bottom:12px;border:3px solid #111;border-radius:8px 8px 0 0}
+ .tree{min-width:500px}
+}
+button{padding:10px 15px;border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.4;cursor:not-allowed}
+input{padding:6px 10px;border-radius:6px;border:1px solid #cba6f7;background:#181825;color:#fff;text-align:center;font-weight:bold;margin-bottom:10px;max-width:150px}
+.tv-screen{width:min(520px,100%);margin:14px auto 12px;padding:14px 18px;background:linear-gradient(145deg,#17202b,#090d13);border:10px solid #343943;border-radius:18px;box-shadow:inset 0 0 0 3px #090b10,0 8px 0 #111,0 0 22px #0008;color:#f9e2af;}
+.tv-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#cba6f7;margin-bottom:8px}
+.tv-score{font-size:clamp(30px,6vw,42px);font-weight:900;margin:5px 0;color:#f9e2af;text-shadow:0 0 10px #f9e2af55}
+.tv-stats{font-size:13px;color:#d7deee;line-height:1.8}
+.round-status{font-weight:bold;letter-spacing:1px;color:#a6e3a1}
+#round-controls{margin:12px auto 16px;}
+#round-action{background:#a6e3a1;color:#111;padding:13px 22px;border:3px solid #1b2b1d;border-radius:5px;font-size:16px;box-shadow:3px 3px 0 #0008}
+#round-action:disabled{opacity:.55}
+#click-stage{position:relative;width:310px;height:190px;margin:12px auto 4px;display:flex;align-items:flex-start;justify-content:center}
+#btn-click{position:relative;z-index:3;width:135px;height:135px;flex:0 0 135px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ff6b6b,#990000);color:white;font-size:22px;border:0;margin:8px 0 0;box-shadow:none;transition:transform .12s,filter .12s}
+#btn-click:active:not(:disabled){transform:scale(.94)}
+#btn-click:disabled{filter:grayscale(.45);opacity:.72}
+.pixel-hand{position:absolute;width:112px;height:112px;image-rendering:pixelated;shape-rendering:crispEdges;z-index:2;pointer-events:none}
+#pressing-hand{right:-2px;bottom:-8px;opacity:0;transform:translate(28px,24px) scale(.9);z-index:4}
+#click-stage.is-pressing #pressing-hand{animation:pixelTap .42s steps(4,end) forwards}
+#click-stage.cooldown:after{content:"";position:absolute;z-index:5;left:50%;top:0;width:151px;height:151px;transform:translateX(-50%);border-radius:50%;pointer-events:none;border:5px solid #f9e2af;opacity:.85;animation:cooldownRing var(--cooldown-duration,1s) linear forwards}
+@keyframes pixelTap{0%{opacity:0;transform:translate(28px,24px) scale(.9)}35%{opacity:1;transform:translate(0,0) scale(1)}65%{opacity:1;transform:translate(-5px,8px) scale(.96)}100%{opacity:0;transform:translate(0,0) scale(1)}}
+@keyframes cooldownRing{from{clip-path:inset(0 0 0 0);opacity:.9}to{clip-path:inset(0 0 100% 0);opacity:0}}
+.item{background:#313244;padding:12px 15px;margin:8px 0;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.item:hover{background:#45475a}
+.rebirth{border:2px solid #cba6f7;padding:12px;border-radius:12px;margin:15px 0;background:#181825}
+.panel{display:none;margin-top:12px}
+.panel.active{display:block}
+.small{font-size:13px;color:#bac2de}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.rocket{position:absolute;font-size:38px;bottom:-60px;animation:rocket 1.4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes rocket{0%{bottom:-60px;transform:translateX(0) rotate(-45deg) scale(.8);opacity:0}15%{opacity:1}50%{bottom:78%;transform:translateX(25px) rotate(10deg) scale(1.1)}100%{bottom:12%;transform:translateX(50px) rotate(135deg) scale(.9);opacity:0}}
+.boom{position:absolute;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffee55 25%,#ff6600 55%,transparent 75%);transform:translate(-50%,-50%) scale(0);animation:blastWave .8s ease-out forwards}
+@keyframes blastWave{to{transform:translate(-50%,-50%) scale(3.5);opacity:0}}
+#cutscene{display:none;position:fixed;inset:0;background:#000f;z-index:999;flex-direction:column;align-items:center;justify-content:center}
+#big-bomb{font-size:120px;animation:dropTsar 1.5s ease-in forwards}
+@keyframes dropTsar{0%{transform:translateY(-45vh) rotate(180deg) scale(.8)}85%{transform:translateY(0) rotate(180deg) scale(1.4)}100%{opacity:0}}
+#cut-text{font-size:clamp(25px,6vw,42px);font-weight:900;color:#f9e2af;text-shadow:0 0 30px red;animation:tsarText 2.4s ease-out forwards;z-index:1000}
+@keyframes tsarText{0%{transform:scale(.2);opacity:0}20%,80%{transform:scale(1);opacity:1}100%{opacity:0}}
+table{width:100%;margin-top:10px;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid #45475a}
+#notice{min-height:20px;color:#a6e3a1;font-size:13px}
+.tree-shell{margin-top:14px;padding:12px;background:radial-gradient(circle at top,#25253d,#141421);border:1px solid #45475a;border-radius:14px;overflow:auto;max-height:70vh}
+.tree{min-width:500px;max-width:560px;margin:0 auto;padding:10px 8px 25px;display:flex;flex-direction:column;align-items:center}
+.tree-level{display:flex;justify-content:center;align-items:stretch;gap:24px;width:100%;position:relative}
+.tree-node{width:190px;min-height:112px;background:linear-gradient(145deg,#292943,#191929);border:2px solid #555570;border-radius:13px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;color:#fff;transition:.2s;box-shadow:0 5px 15px #0005}
+.tree-node:hover:not(:disabled){transform:translateY(-3px);border-color:#cba6f7;box-shadow:0 0 16px #cba6f755}
+.tree-node .node-icon{font-size:27px}
+.tree-node .node-name{font-weight:bold;font-size:14px}
+.tree-node .node-desc{font-size:11px;color:#bac2de;line-height:1.35}
+.tree-node .node-cost{font-size:12px;color:#f9e2af;font-weight:bold}
+.tree-node.owned{border-color:#a6e3a1;background:linear-gradient(145deg,#254337,#192a27);box-shadow:0 0 15px #a6e3a133}
+.tree-node.available{border-color:#cba6f7;box-shadow:0 0 13px #cba6f733}
+.tree-node.locked{opacity:.48;filter:grayscale(.7);cursor:not-allowed}
+.tree-node:disabled{cursor:not-allowed}
+.tree-connector{height:34px;width:3px;background:#666680;position:relative;flex-shrink:0}
+.tree-connector.active{background:#a6e3a1;box-shadow:0 0 8px #a6e3a1}
+.tree-connector:after{content:"";position:absolute;bottom:-1px;left:-5px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #666680}
+.tree-connector.active:after{border-top-color:#a6e3a1}
+.tree-branch{display:flex;gap:24px;justify-content:center;position:relative;width:100%;padding-top:17px}
+.tree-branch:before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:#666680}
+.tree-branch:after{content:"";position:absolute;top:0;left:50%;height:17px;width:2px;background:#666680}
+.branch-col{display:flex;flex-direction:column;align-items:center;flex:1}
+.branch-col:before{content:"";height:17px;width:2px;background:#666680;position:absolute;top:0}
+.tree-caption{color:#cba6f7;font-size:12px;letter-spacing:1px;margin:18px 0 8px;text-transform:uppercase}
+.tree-help{font-size:12px;color:#bac2de;margin:10px 0}
+@media(max-width:520px){.box{padding:14px}.intro-title{letter-spacing:2px}}
+</style>
+</head>
+<body>
+<div id="intro-screen">
+ <div class="intro-icon">☢️</div><div class="intro-title">ATOM CLICKER</div>
+ <div class="intro-sub">Bunkier Dowodzenia Strategicznego</div>
+ <button id="btn-start-game" onclick="document.getElementById('intro-screen').style.display='none'">URUCHOM PROCEDURĘ</button>
+</div>
+<div id="craters"></div><div id="sky"></div>
+<button id="toggle-side" type="button" onclick="toggleSidebar()" aria-label="Schowaj lub pokaż prawy pasek">◀</button>
+<div id="cutscene"><div id="big-bomb">💣</div><div id="cut-text">☢️ CAR BOMBA! ☢️<br><span style="font-size:22px;color:white">KRYTYCZNE UDERZENIE x50!</span></div></div>
+
+<div class="box">
+ <div>Dowódca: <input type="text" id="nick" value="Generał" maxlength="20" oninput="zmienNick()"></div>
+ <div class="tv-screen">
+  <div class="tv-top"><span>☢️ ATOM SYSTEM</span><span id="phase-ui" class="round-status">FAZA ZAKUPÓW</span></div>
+  <div class="tv-score"><span id="score">0</span> MT</div>
+  <div class="tv-top"><span>RP: <b id="rp">0</b></span><span>Rebirthy: <b id="reb-ui">0</b></span><span>Mnożnik: x<b id="mult">1.0</b></span></div>
+  <div class="tv-stats">Klik: <span id="cpc">1</span> MT | Sek: <span id="cps">0</span> MT | Odpalenia: <span id="cl">0</span></div>
+  <div class="tv-stats">Runda: <b id="round-ui">1</b> · Czas: <b id="timer-ui">20</b> s</div>
+ </div>
+ <div id="round-controls"><button id="round-action" onclick="startRound()">ZAKOŃCZ ZAKUPY</button></div>
+ <div id="click-stage">
+  <button id="btn-click" onclick="klik()">ODPAL!</button>
+  <!-- Druga ręka pojawia się na czas kliknięcia -->
+  <svg id="pressing-hand" class="pixel-hand" viewBox="0 0 16 16" aria-hidden="true">
+   <g shape-rendering="crispEdges">
+    <path fill="#b95f4c" d="M7 1h2v7h1V5h2v1h1v2h1v2h-1v3h-2v1H6v-1H4v-2H3v-2h2V8h2z"/>
+    <path fill="#f3a184" d="M7 2h1v7h2V6h1v3h1v2h-1v2H6v-1H5v-2H4v-1h2V9h1z"/>
+    <path fill="#ffd0ad" d="M7 3h1v4H7zM10 7h1v2h-1z"/>
+    <path fill="#d77b65" d="M6 12h5v1H6zM4 10h2v1H4z"/>
+   </g>
+  </svg>
+ </div>
+ <div id="notice"></div>
+ <aside id="side-panel">
+ <div id="side-tabs">
+  <button class="active" data-panel="sklep" onclick="pokaz('sklep')">🛠️<br>SKLEP</button>
+  <button data-panel="rebirth-panel" onclick="pokaz('rebirth-panel')">🧨<br>REBIRTH</button>
+  <button data-panel="nuclear-panel" onclick="pokaz('nuclear-panel')">☢️<br>NUCLEAR</button>
+  <button data-panel="drzewko" onclick="pokaz('drzewko')">🧬<br>BADANIA</button>
+ </div>
+ <div id="rebirth-panel" class="panel">
+  <h3>🧨 REBIRTH</h3><p class="small">Wymagane odpalenia: <b id="cl2">0</b> / <b id="req">50</b></p>
+  <p class="small">Nagroda: <b id="rpg">0</b> RP</p>
+  <button id="btn-reb" class="side-action" onclick="rebirth()" disabled>🧨 WYKONAJ REBIRTH</button>
+  <p class="small">Rebirth resetuje MT i zwykłe ulepszenia, ale zachowuje badania i RP.</p>
+  <button class="side-action" onclick="pokaz('ranking_panel')">🏆 RANKING</button>
+ </div>
+ <div id="nuclear-panel" class="panel">
+  <h3>☢️ NUCLEAR BOMB</h3><p>Posiadane bomby: <b id="bomb-count">0</b></p>
+  <p class="small">Wymaga 10 Rebirthów. Resetuje zwykły postęp i badania. Krater zostaje na planszy na zawsze.</p>
+  <button class="side-action" onclick="getBomb()">☢️ ZDOBĄDŹ NUCLEAR BOMB</button>
+  <div style="border-top:2px solid #111;margin-top:12px;padding-top:8px"><b>Ulepszenie nuklearne</b><p class="small">Stały mnożnik x2 do zdobywanych MT. Koszt: 1 Nuclear Bomb.</p>
+  <button id="nuclear-upgrade" class="side-action" onclick="buyNuclearDouble()">KUP x2 MT</button><div class="small" id="nuclear-upgrade-state">Koszt: 1 ☢️</div></div>
+ </div>
+ <div id="sklep" class="panel active">
+  <div class="item" onclick="kup1()"><span>Wzbogacony Uran (Poz. <b id="l1">0</b>)<br><small>+1 MT/klik za poziom</small></span><b style="color:#a6e3a1" id="c1">15</b></div>
+  <div class="item" onclick="kup2()"><span>Auto-Silos (Poz. <b id="l2">0</b>)<br><small>+1 MT/sek za poziom</small></span><b style="color:#a6e3a1" id="c2">50</b></div>
+  <div class="item" onclick="kup3()"><span>Baza Orbitalna (Poz. <b id="l3">0</b>)<br><small>+10 MT/sek za poziom</small></span><b style="color:#a6e3a1" id="c3">500</b></div>
+  <div class="item" onclick="kupCooldown()"><span>⚡ Turbo Klik (Poz. <b id="click-speed-level">0</b>/8)<br><small>Skraca cooldown o 0,1 sekundy</small></span><b style="color:#a6e3a1" id="click-speed-cost">100 MT</b></div>
+ </div>
+ <div id="drzewko" class="panel">
+  <h3 style="color:#f9e2af;margin-bottom:4px">🧬 DRZEWKO TECHNOLOGICZNE</h3>
+  <div class="tree-help">Kupuj badania za RP, aby rozwijać kolejne gałęzie.</div>
+  <div class="tree-shell">
+   <div class="tree">
+    <div class="tree-caption">Centrum dowodzenia</div>
+    <button class="tree-node available" id="node-core" disabled>
+     <span class="node-icon">⚛️</span><span class="node-name">Reaktor atomowy</span>
+     <span class="node-desc">Podstawy programu badawczego</span><span class="node-cost">BAZA</span>
+    </button>
+    <div class="tree-connector active" id="line-core"></div>
+    <div class="tree-caption">Pierwsza gałąź badań</div>
+    <div class="tree-level">
+     <button class="tree-node" id="node-fusion" onclick="skill1()">
+      <span class="node-icon">🔥</span><span class="node-name">Fuzja termojądrowa</span>
+      <span class="node-desc">Każdy poziom zwiększa zdobywane MT o 50%. Maks. 10</span>
+      <span class="node-cost" id="tree-fusion-cost">Koszt: 1 RP</span>
+     </button>
+     <button class="tree-node" id="node-pluton" onclick="skill2()">
+      <span class="node-icon">🟣</span><span class="node-name">Tani pluton</span>
+      <span class="node-desc">Każdy poziom obniża ceny ulepszeń o 10%. Maks. 5</span>
+      <span class="node-cost" id="tree-pluton-cost">Koszt: 2 RP</span>
+     </button>
+    </div>
+    <div class="tree-branch">
+     <div class="branch-col">
+      <div class="tree-connector" id="line-fusion"></div>
+      <button class="tree-node locked" id="node-reactor" onclick="skill3()" disabled>
+       <span class="node-icon">⚡</span><span class="node-name">Rdzeń energetyczny</span>
+       <span class="node-desc">Wzmacnia produkcję MT na sekundę o 100%</span>
+       <span class="node-cost" id="tree-reactor-cost">Wymaga fuzji poz. 3 · 5 RP</span>
+      </button>
+      <div class="tree-connector" id="line-reactor"></div>
+      <button class="tree-node locked" id="node-orbital" onclick="skill4()" disabled>
+       <span class="node-icon">🛰️</span><span class="node-name">Technologia orbitalna</span>
+       <span class="node-desc">Zwiększa produkcję MT na sekundę o 50%</span>
+       <span class="node-cost" id="tree-orbital-cost">Wymaga rdzenia · 8 RP</span>
+      </button>
+     </div>
+     <div class="branch-col">
+      <div class="tree-connector" id="line-pluton"></div>
+      <button class="tree-node locked" id="node-economy" onclick="skill5()" disabled>
+       <span class="node-icon">💎</span><span class="node-name">Recykling izotopów</span>
+       <span class="node-desc">Dodatkowe 5% zniżki na ulepszenia</span>
+       <span class="node-cost" id="tree-economy-cost">Wymaga plutonu poz. 3 · 6 RP</span>
+      </button>
+      <div class="tree-connector" id="line-economy"></div>
+      <button class="tree-node locked" id="node-super" onclick="skill6()" disabled>
+       <span class="node-icon">🌌</span><span class="node-name">Superreaktor</span>
+       <span class="node-desc">Zwiększa wszystkie zdobywane MT o 100%</span>
+       <span class="node-cost" id="tree-super-cost">Wymaga recyklingu · 10 RP</span>
+      </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="tree-help">🟢 Kupione · 🟣 Dostępne · ⚫ Zablokowane</div>
+ </div>
+ <div id="ranking_panel" class="panel">
+  <h3>🏆 Ranking lokalny</h3><p class="small">Najlepsze wyniki zapisane na tym urządzeniu.</p>
+  <table><thead><tr><th>Miejsce</th><th>Dowódca</th><th>MT</th></tr></thead><tbody id="ranking"></tbody></table>
+  <button onclick="resetGry()" style="background:#f38ba8">Resetuj grę</button>
+ </div>
+ </aside>
+ <div class="small" style="position:fixed;left:10px;bottom:8px;z-index:10;color:#fff;text-shadow:1px 1px #000">Postęp zapisuje się automatycznie.</div>
+</div>
+
+<script>
+const dom=id=>document.getElementById(id);
+const defaults=()=>({mt:0,rp:0,rebirths:0,clicks:0,uranium:0,silos:0,orbital:0,fusion:0,cheap:0,reactor:0,orbitTech:0,economy:0,super:0,nick:'Generał',best:0,bombs:0,nuclearDouble:false,craters:[],clickSpeed:0});
+let state=defaults();
+let gamePhase='shop';
+let roundTimeLeft=20;
+let roundNumber=1;
+let roundInterval=null;
+
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('atomClickerSave'));
+  if(saved)state={...defaults(),...saved};
+  if(!Array.isArray(state.craters))state.craters=[];
+ }catch(e){state=defaults();}
+}
+function save(){try{localStorage.setItem('atomClickerSave',JSON.stringify(state));}catch(e){}}
+function mult(){return (1+state.rebirths*.25)*(1+state.fusion*.5)*(state.super?2:1)*(state.nuclearDouble?2:1);}
+function cpc(){return (1+state.uranium)*mult();}
+function cps(){return (state.silos+state.orbital*10)*(1+state.reactor)*(1+(state.orbitTech*.5))*mult();}
+function cost(base,level){return Math.floor(base*Math.pow(1.55,level)*(1-state.cheap*.1)*(state.economy?.95:1));}
+function req(){return 50+state.rebirths*25;}
+function rebirthReward(){return Math.max(1,Math.floor(Math.sqrt(state.clicks/50)));}
+function fmt(n){return Math.floor(n).toLocaleString('pl-PL');}
+function clickDelay(){return Math.max(200,1000-(state.clickSpeed||0)*100);}
+function cooldownCost(){return Math.floor(100*Math.pow(1.8,state.clickSpeed||0));}
+
+function render(){
+ dom('bomb-count').textContent=state.bombs;dom('nuclear-upgrade-state').textContent=state.nuclearDouble?'KUPIONE — x2 MT':'Koszt: 1 ☢️';dom('nuclear-upgrade').disabled=state.bombs<1||state.nuclearDouble;renderCraters();
+ dom('score').textContent=fmt(state.mt);dom('rp').textContent=fmt(state.rp);
+ dom('reb-ui').textContent=state.rebirths;dom('mult').textContent=mult().toFixed(1);
+ dom('cpc').textContent=fmt(cpc());dom('cps').textContent=fmt(cps());
+ dom('cl').textContent=state.clicks;dom('cl2').textContent=state.clicks;
+ dom('req').textContent=req();dom('rpg').textContent=rebirthReward();
+ dom('btn-reb').disabled=state.clicks<req();dom('nick').value=state.nick;
+ ['l1','l2','l3'].forEach((id,i)=>dom(id).textContent=[state.uranium,state.silos,state.orbital][i]);
+ dom('c1').textContent=fmt(cost(15,state.uranium));dom('c2').textContent=fmt(cost(50,state.silos));dom('c3').textContent=fmt(cost(500,state.orbital));
+ dom('click-speed-level').textContent=state.clickSpeed||0;
+ dom('click-speed-cost').textContent=(state.clickSpeed>=8?'MAKS':fmt(cooldownCost())+' MT');
+ dom('phase-ui').textContent=gamePhase==='round'?'🔴 RUNDA TRWA':'FAZA ZAKUPÓW';
+ dom('phase-ui').style.color=gamePhase==='round'?'#f38ba8':'#a6e3a1';
+ dom('round-ui').textContent=roundNumber;
+ dom('timer-ui').textContent=gamePhase==='round'?roundTimeLeft:'20';
+ dom('round-action').textContent=gamePhase==='round'?'RUNDA W TOKU…':'ZAKOŃCZ ZAKUPY';
+ dom('round-action').disabled=gamePhase==='round';
+ dom('btn-click').disabled=gamePhase!=='round'||clickCooldown;
+ dom('click-stage').style.setProperty('--cooldown-duration',clickDelay()+'ms');
+ renderTree();
+}
+function setNode(id,owned,available){
+ const el=dom(id);el.classList.toggle('owned',owned);el.classList.toggle('available',!owned&&available);el.classList.toggle('locked',!owned&&!available);el.disabled=owned||!available;
+}
+function setLine(id,on){dom(id).classList.toggle('active',on);}
+function renderTree(){
+ const f=state.fusion>=10,p=state.cheap>=5;
+ setNode('node-core',true,true);
+ setNode('node-fusion',f,state.fusion<10);
+ setNode('node-pluton',p,state.cheap<5);
+ setNode('node-reactor',!!state.reactor,state.fusion>=3&&!state.reactor);
+ setNode('node-orbital',!!state.orbitTech,!!state.reactor&&!state.orbitTech);
+ setNode('node-economy',!!state.economy,state.cheap>=3&&!state.economy);
+ setNode('node-super',!!state.super,!!state.economy&&!state.super);
+ dom('tree-fusion-cost').textContent=f?'MAKSIMUM':`Poziom ${state.fusion}/10 · ${state.fusion+1} RP`;
+ dom('tree-pluton-cost').textContent=p?'MAKSIMUM':`Poziom ${state.cheap}/5 · ${(state.cheap+1)*2} RP`;
+ dom('tree-reactor-cost').textContent=state.reactor?'ODKRYTO':`Wymaga fuzji poz. 3 · 5 RP`;
+ dom('tree-orbital-cost').textContent=state.orbitTech?'ODKRYTO':'Wymaga rdzenia · 8 RP';
+ dom('tree-economy-cost').textContent=state.economy?'ODKRYTO':'Wymaga plutonu poz. 3 · 6 RP';
+ dom('tree-super-cost').textContent=state.super?'ODKRYTO':'Wymaga recyklingu · 10 RP';
+ setLine('line-core',state.fusion>0||state.cheap>0);
+ setLine('line-fusion',state.fusion>=3);
+ setLine('line-reactor',!!state.reactor);
+ setLine('line-pluton',state.cheap>=3);
+ setLine('line-economy',!!state.economy);
+}
+function zmienNick(){state.nick=dom('nick').value.slice(0,20);save();}
+function pokaz(id){document.querySelectorAll('#side-panel .panel').forEach(p=>p.classList.remove('active'));dom(id).classList.add('active');document.querySelectorAll('#side-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.panel===id));if(id==='ranking_panel')renderRanking();}
+function toggleSidebar(){
+ const panel=dom('side-panel');
+ const button=dom('toggle-side');
+ const hidden=panel.classList.toggle('hidden');
+ button.classList.toggle('is-hidden',hidden);
+ button.textContent=hidden?'▶':'◀';
+ button.setAttribute('aria-label',hidden?'Pokaż prawy pasek':'Schowaj prawy pasek');
+}
+function komunikat(t){}
+function rakieta(){
+ const r=document.createElement('div');r.className='rocket';r.textContent='🚀';r.style.left=(5+Math.random()*85)+'%';dom('sky').appendChild(r);
+ setTimeout(()=>{const b=document.createElement('div');b.className='boom';b.style.left=r.style.left;b.style.top='30%';dom('sky').appendChild(b);setTimeout(()=>b.remove(),900);r.remove();},1100);
+}
+function addCrater(nuclear=false){
+ state.craters.push({x:8+Math.random()*82,y:10+Math.random()*78,size:nuclear?190:65+Math.random()*30,rot:Math.floor(Math.random()*360),nuclear});
+ save();
+ renderCraters();
+}
+function renderCraters(){
+ const layer=dom('craters');
+ if(!layer)return;
+ if(!Array.isArray(state.craters))state.craters=[];
+ layer.innerHTML=state.craters.map(c=>`<div class="crater ${c.nuclear?'nuclear':''}" style="left:${c.x}%;top:${c.y}%;--size:${c.size}px;--rot:${c.rot}deg"></div>`).join('');
+}
+let clickCooldown=false;
+function startRound(){
+ if(gamePhase!=='shop')return;
+ gamePhase='round';roundTimeLeft=20;render();
+}
+function finishRound(){
+ gamePhase='shop';roundTimeLeft=20;roundNumber++;clickCooldown=false;
+ const stage=dom('click-stage');stage.classList.remove('is-pressing','cooldown');
+ render();save();
+}
+function kupCooldown(){
+ if(gamePhase!=='shop'){komunikat('Ulepszenia kupujesz podczas zakupów.');return;}
+ if((state.clickSpeed||0)>=8){komunikat('Turbo Klik ma już maksymalny poziom!');return;}
+ const price=cooldownCost();
+ if(state.mt<price){komunikat('Za mało MT na Turbo Klik!');return;}
+ state.mt-=price;state.clickSpeed=(state.clickSpeed||0)+1;render();save();
+ komunikat('Turbo Klik ulepszony! Cooldown: '+(clickDelay()/1000).toFixed(1)+' s.');
+}
+function klik(){
+ if(gamePhase!=='round')return;
+ if(clickCooldown)return;
+ clickCooldown=true;
+ const stage=dom('click-stage'),button=dom('btn-click');
+ stage.classList.remove('is-pressing','cooldown');
+ void stage.offsetWidth;
+ stage.classList.add('is-pressing','cooldown');
+ button.disabled=true;
+ state.mt+=cpc();state.clicks++;rakieta();state.best=Math.max(state.best,state.mt);render();save();
+ setTimeout(()=>{
+  stage.classList.remove('is-pressing','cooldown');
+  button.disabled=gamePhase!=='round';
+  clickCooldown=false;
+ },clickDelay());
+}
+function kup(base,key){if(gamePhase!=='shop'){komunikat('Ulepszenia kupujesz podczas zakupów.');return;}const price=cost(base,state[key]);if(state.mt<price){komunikat('Za mało MT!');return;}state.mt-=price;state[key]++;render();save();}
+function kup1(){kup(15,'uranium');}function kup2(){kup(50,'silos');}function kup3(){kup(500,'orbital');}
+function buyRP(price,condition,key,message){
+ if(gamePhase!=='shop'){komunikat('Badania są dostępne podczas zakupów.');return;}
+ if(state[key]){komunikat('To badanie jest już odblokowane.');return;}
+ if(!condition){komunikat(message);return;}
+ if(state.rp<price){komunikat('Za mało RP!');return;}
+ state.rp-=price;state[key]=1;render();save();komunikat('Badanie odblokowane!');
+}
+function skill1(){if(gamePhase!=='shop'){komunikat('Badania są dostępne podczas zakupów.');return;}if(state.fusion>=10){komunikat('Maksymalny poziom!');return;}const p=state.fusion+1;if(state.rp<p){komunikat('Za mało RP!');return;}state.rp-=p;state.fusion++;render();save();}
+function skill2(){if(gamePhase!=='shop'){komunikat('Badania są dostępne podczas zakupów.');return;}if(state.cheap>=5){komunikat('Maksymalny poziom!');return;}const p=(state.cheap+1)*2;if(state.rp<p){komunikat('Za mało RP!');return;}state.rp-=p;state.cheap++;render();save();}
+function skill3(){buyRP(5,state.fusion>=3,'reactor','Najpierw rozwiń fuzję do poziomu 3.');}
+function skill4(){buyRP(8,!!state.reactor,'orbitTech','Najpierw odblokuj rdzeń energetyczny.');}
+function skill5(){buyRP(6,state.cheap>=3,'economy','Najpierw rozwiń tani pluton do poziomu 3.');}
+function skill6(){buyRP(10,!!state.economy,'super','Najpierw odblokuj recykling izotopów.');}
+function rebirth(){
+ if(gamePhase!=='shop'){komunikat('Rebirth wykonasz podczas zakupów.');return;}
+ if(state.clicks<req())return;
+ const reward=rebirthReward();state.rp+=reward;state.rebirths++;
+ state.mt=0;state.clicks=0;state.uranium=0;state.silos=0;state.orbital=0;
+ addCrater(false);
+ render();save();komunikat('Rebirth wykonany! Otrzymujesz '+reward+' RP.');
+ dom('cutscene').style.display='flex';setTimeout(()=>dom('cutscene').style.display='none',3900);
+}
+function getBomb(){
+ if(state.rebirths<10){komunikat('Potrzebujesz 10 Rebirthów, aby zdobyć bombę nuklearną.');return;}
+ if(!confirm('Uruchomić Nuclear Bomb? Cały zwykły postęp i badania zostaną wyzerowane.'))return;
+ state.bombs++;state.mt=0;state.rp=0;state.rebirths=0;state.clicks=0;
+ state.uranium=0;state.silos=0;state.orbital=0;state.fusion=0;state.cheap=0;state.reactor=0;state.orbitTech=0;state.economy=0;state.super=0;
+ addCrater(true);render();save();komunikat('Nuclear Bomb zdobyta! Cały zwykły postęp został zresetowany.');
+ dom('cutscene').style.display='flex';dom('big-bomb').textContent='☢️';dom('cut-text').innerHTML='☢️ NUCLEAR BOMB! ☢️<br><span style="font-size:22px;color:white">NOWY KRATER NA PLANSZY!</span>';setTimeout(()=>dom('cutscene').style.display='none',3900);
+}
+function buyNuclearDouble(){if(state.nuclearDouble){komunikat('To ulepszenie jest już kupione.');return;}if(state.bombs<1){komunikat('Potrzebujesz 1 Nuclear Bomb.');return;}state.bombs--;state.nuclearDouble=true;render();save();komunikat('Kupiono stały mnożnik x2 MT!');}
+function renderRanking(){
+ const rows=JSON.parse(localStorage.getItem('atomClickerRanking')||'[]');
+ const current={nick:state.nick||'Generał',mt:Math.floor(state.best)};
+ const all=[...rows.filter(x=>x.nick!==current.nick),current].sort((a,b)=>b.mt-a.mt).slice(0,5);
+ localStorage.setItem('atomClickerRanking',JSON.stringify(all));
+ dom('ranking').innerHTML=all.map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.nick)}</td><td>${fmt(x.mt)}</td></tr>`).join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function resetGry(){if(!confirm('Na pewno usunąć cały postęp?'))return;state=defaults();save();render();renderRanking();komunikat('Gra została zresetowana.');}
+load();render();
+setInterval(()=>{
+ if(gamePhase==='round'){
+  if(cps()>0)state.mt+=cps();
+  state.best=Math.max(state.best,state.mt);
+  roundTimeLeft--;
+  if(roundTimeLeft<=0){finishRound();return;}
+  render();save();
+ }
+},1000);
+setInterval(save,10000);
+</script>
+</body>
+</html>
